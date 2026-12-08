@@ -1,0 +1,10 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+python-telegram-bot[job-queue]>=21.6,<22
+openai>=1.50,<2
+aiosqlite>=0.20,<1
+python-dotenv>=1.0,<2
+edge-tts>=7.0,<8
+moviepy>=2.2,<3
+Pillow>=10,<13
+imageio-ffmpeg>=0.5,<1
