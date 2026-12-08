@@ -1,62 +1,134 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SmartBot TN</title>
 <style>
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #101827;
-  color: white;
-  text-align: center;
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#101827;
+  color:white;
+  text-align:center;
 }
 header {
-  background: #172b46;
-  padding: 25px;
+  background:#172b46;
+  padding:25px;
 }
-h1 { color: #38bdf8; }
-main { padding: 30px 15px; }
+h1 {color:#38bdf8;}
+main {padding:20px;}
 .card {
-  background: #1e293b;
-  padding: 25px;
-  border-radius: 15px;
-  max-width: 500px;
-  margin: 20px auto;
+  background:#1e293b;
+  padding:22px;
+  border-radius:15px;
+  max-width:520px;
+  margin:18px auto;
+}
+input,textarea,select {
+  width:90%;
+  padding:12px;
+  margin:9px;
+  border-radius:8px;
+  border:0;
+  box-sizing:border-box;
 }
 button {
-  background: #0284c7;
-  color: white;
-  border: 0;
-  padding: 14px 25px;
-  border-radius: 8px;
-  font-size: 17px;
+  background:#0284c7;
+  color:white;
+  border:0;
+  padding:13px 20px;
+  border-radius:8px;
+  font-size:16px;
+  margin:8px;
+  cursor:pointer;
 }
-footer {
-  padding: 20px;
-  color: #cbd5e1;
+button:active {background:#0369a1;}
+#result {
+  white-space:pre-wrap;
+  color:#7dd3fc;
+  margin-top:15px;
 }
 </style>
 </head>
 <body>
+
 <header>
 <h1>SmartBot TN</h1>
 <p>مساعدك الذكي لإنشاء الفيديوهات</p>
 </header>
+
 <main>
 <div class="card">
 <h2>مرحباً بك!</h2>
-<p>منصة SmartBot TN لإنشاء الفيديوهات التعليمية والإبداعية.</p>
-<p>ابدأ رحلتك في صناعة الفيديو الآن.</p>
-<button onclick="alert('مرحباً بك في SmartBot TN')">
-ابدأ الآن
-</button>
+<p>اختر الأداة التي تريد استخدامها</p>
+<button onclick="showTool('video')">🎬 إنشاء فيديو</button>
+<button onclick="showTool('image')">🖼️ إنشاء صورة</button>
+<button onclick="showTool('voice')">🎙️ تحويل النص إلى صوت</button>
+</div>
+
+<div class="card" id="workspace">
+<h2>مساحة العمل</h2>
+<p>اختر إحدى الأدوات للبدء.</p>
 </div>
 </main>
-<footer>
-SmartBot TN © 2026
-</footer>
+
+<footer>SmartBot TN © 2026</footer>
+
+<script>
+function showTool(type) {
+ const area = document.getElementById('workspace');
+
+ if(type === 'video') {
+ area.innerHTML = `
+ <h2>🎬 إنشاء فيديو</h2>
+ <textarea id="videoText" placeholder="اكتب فكرة الفيديو هنا"></textarea>
+ <button onclick="prepare('videoText')">تجهيز طلب الفيديو</button>`;
+ }
+
+ if(type === 'image') {
+ area.innerHTML = `
+ <h2>🖼️ إنشاء صورة</h2>
+ <textarea id="imageText" placeholder="صف الصورة التي تريدها"></textarea>
+ <button onclick="prepare('imageText')">تجهيز طلب الصورة</button>`;
+ }
+
+ if(type === 'voice') {
+ area.innerHTML = `
+ <h2>🎙️ تحويل النص إلى صوت</h2>
+ <textarea id="voiceText" placeholder="اكتب النص هنا"></textarea>
+ <button onclick="speakText()">استمع إلى النص</button>`;
+ }
+}
+
+function prepare(id) {
+ const value = document.getElementById(id).value.trim();
+ if(!value) {
+ alert('يرجى كتابة وصف أولاً');
+ return;
+ }
+ document.getElementById('result').textContent =
+ 'تم تجهيز الطلب:\n' + value +
+ '\n\nهذه واجهة تجهيز فقط. يلزم ربط محرك توليد خارجي لإنشاء الملف.';
+}
+
+function speakText() {
+ const value = document.getElementById('voiceText').value.trim();
+ if(!value) {
+ alert('اكتب النص أولاً');
+ return;
+ }
+ if(!('speechSynthesis' in window)) {
+ alert('المتصفح لا يدعم تشغيل الصوت');
+ return;
+ }
+ const speech = new SpeechSynthesisUtterance(value);
+ speech.lang = 'ar';
+ speechSynthesis.speak(speech);
+}
+</script>
+
+<div id="result"></div>
+
 </body>
 </html>
