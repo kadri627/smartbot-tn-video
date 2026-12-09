@@ -657,3 +657,81 @@ async def health() -> dict[str, str]:
 @app.get("/")
 async def root() -> dict[str, str]:
     return {"message": "Telegram customer support bot is running", "health": "/health"}
+@app.post("/create-video")
+async def create_video(
+    files: list[UploadFile] = File(...),
+    captions: list[str] = Form(...),
+):
+    if len(files) != len(captions):
+        raise HTTPException(
+            status_code=400,
+            detail="يجب إرسال نص مقابل كل صورة",
+        )
+
+    if not files:
+        raise HTTPException(status_code=400, detail="أرسل صورة واحدة على الأقل")
+
+    if len(files) > VIDEO_MAX_SCENES:
+        raise HTTPException(status_code=400, detail="عدد الصور أكبر من المسموح")
+
+    workdir = tempfile.mkdtemp(prefix="smartbot_video_")
+    scenes = []
+
+    try:
+        for index, (upload, caption) in enumerate(zip(files, captions)):
+            if not upload.content_type or not upload.content_type.startswith("image/"):
+                raise HTTPException(status_code=400, detail="الملفات يجب أن تكون صوراً")
+
+            image_path = os.path.join(workdir, f"image_{index}.jpg")
+            audio_path = os.path.join(workdir, f"voice_{index}.mp3")
+
+            content = await upload.read()
+            if not content:
+                raise HTTPException(status_code=400, detail="إحدى الصور فارغة")
+
+            with open(image_path, "wb") as image_file:
+                image_file.write(content)
+
+            try:
+                with Image.open(image_path) as image:
+                    image.verify()
+            except Exception:
+                raise HTTPException(status_code=400, detail="إحدى الصور غير صالحة")
+
+            text = caption.strip()
+            if not text:
+                raise HTTPException(status_code=400, detail="اكتب نصاً لكل صورة")
+
+            await create_scene_voice(text, audio_path)
+
+            scenes.append({
+                "image": image_path,
+                "text": text,
+            })
+
+        output_path = os.path.join(workdir, "SmartBotTN_video.mp4")
+        await asyncio.to_thread(render_scenes_to_video, workdir, scenes)
+
+        if not os.path.exists(output_path):
+            raise HTTPException(status_code=500, detail="تعذر إنشاء الفيديو")
+
+        return FileResponse(
+            output_path,
+            media_type="video/mp4",
+            filename="SmartBotTN_video.mp4",
+            background=BackgroundTasks(),
+        )
+
+    except HTTPException:
+        shutil.rmtree(workdir, ignore_errors=True)
+        raise
+    
+       
+    except Exception as error:
+        logger.exception("Video creation failed")
+        shutil.rmtree(workdir, ignore_errors=True)
+        raise HTTPException(
+            status_code=500,
+            detail="حدث خطأ أثناء إنشاء الفيديو"
+        )
+         
