@@ -8,3 +8,4 @@ edge-tts>=7.0,<8
 moviepy>=2.2,<3
 Pillow>=10,<13
 imageio-ffmpeg>=0.5,<1
+python-multipart>=0.0.20,<1
