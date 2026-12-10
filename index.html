@@ -79,7 +79,15 @@ button:active {background:#0369a1;}
 function showTool(type) {
  const area = document.getElementById('workspace');
 
- if(type === 'video') {
+  
+if(type === 'video') {
+ area.innerHTML = `
+ <h2>🎬 إنشاء فيديو</h2>
+ <input type="file" id="videoImage" accept="image/*">
+ <textarea id="videoText" placeholder="اكتب النص الذي سيُقرأ في الفيديو"></textarea>
+ <button onclick="prepareVideo()">إنشاء الفيديو</button>`;
+}
+
  area.innerHTML = `
  <h2>🎬 إنشاء فيديو</h2>
  <textarea id="videoText" placeholder="اكتب فكرة الفيديو هنا"></textarea>
@@ -111,7 +119,58 @@ function prepare(id) {
  'تم تجهيز الطلب:\n' + value +
  '\n\nهذه واجهة تجهيز فقط. يلزم ربط محرك توليد خارجي لإنشاء الملف.';
 }
+async function prepareVideo() {
+    const imageInput = document.getElementById('videoImage');
+    const text = document.getElementById('videoText').value.trim();
+    const image = imageInput.files[0];
 
+    if (!image) {
+        alert('اختر صورة أولاً');
+        return;
+    }
+
+    if (!text) {
+        alert('اكتب النص الذي سيُقرأ في الفيديو');
+        return;
+    }
+
+    const result = document.getElementById('result');
+    result.textContent = 'جاري إنشاء الفيديو، انتظر...';
+
+    const data = new FormData();
+    data.append('files', image);
+    data.append('captions', text);
+
+    try {
+        const response = await fetch(
+            'https://smartbot-tn-video.onrender.com/create-video',
+            {
+                method: 'POST',
+                body: data
+            }
+        );
+
+        if (!response.ok) {
+            const message = await response.text();
+            throw new Error(message || 'تعذر إنشاء الفيديو');
+        }
+
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+
+        result.innerHTML = '';
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'SmartBotTN_video.mp4';
+        link.textContent = 'تحميل الفيديو';
+
+        result.appendChild(link);
+
+    } catch (error) {
+        result.textContent = 'حدث خطأ: ' + error.message;
+    }
+}
 function speakText() {
  const value = document.getElementById('voiceText').value.trim();
  if(!value) {
