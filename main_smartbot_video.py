@@ -14,6 +14,7 @@ import logging
 import os
 import re
 import shutil
+import tempfile
 from pathlib import Path
 
 import edge_tts
@@ -26,7 +27,9 @@ from typing import Any
 
 import aiosqlite
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException
+from fastapi.responses import FileResponse
+from starlette.background import BackgroundTasks
 from openai import AsyncOpenAI
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.constants import ChatAction
@@ -709,8 +712,11 @@ async def create_video(
                 "text": text,
             })
 
-        output_path = os.path.join(workdir, "SmartBotTN_video.mp4")
-        await asyncio.to_thread(render_scenes_to_video, workdir, scenes)
+        output_path = await asyncio.to_thread(
+    render_scenes_to_video,
+    Path(workdir),
+    scenes,
+        )
 
         if not os.path.exists(output_path):
             raise HTTPException(status_code=500, detail="تعذر إنشاء الفيديو")
